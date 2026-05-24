@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>05.25 MON · 일과</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="background-color" content="#0a0a0a">
+
+<!-- iOS -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="일과">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<!-- Android Chrome -->
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap">
+
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #131313;
+    --surface-2: #1a1a1a;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #ededed;
+    --text-2: #8a8a8a;
+    --text-3: #4a4a4a;
+    --accent: #d4ff3a;
+    --accent-dim: rgba(212, 255, 58, 0.15);
+    --done: rgba(255, 255, 255, 0.22);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(212, 255, 58, 0.04) 0%, transparent 50%),
+      radial-gradient(circle at 80% 100%, rgba(212, 255, 58, 0.02) 0%, transparent 50%);
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .app {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+  }
+
+  .header {
+    margin-bottom: 40px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 16px;
+  }
+
+  .date {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 48px;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .date .accent { color: var(--accent); }
+
+  .day-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    color: var(--text-2);
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--text-2);
+    margin-bottom: 16px;
+    font-weight: 500;
+  }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .progress-fraction {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-2);
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .progress-fraction .done-count { color: var(--accent); font-weight: 500; }
+
+  .progress-bar {
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    overflow: hidden;
+    border-radius: 1px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  .section { margin-bottom: 48px; }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  .section-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .prep-list { display: flex; flex-direction: column; gap: 2px; }
+
+  .prep-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+  }
+
+  .prep-item:hover { border-color: var(--border-strong); }
+  .prep-item:active { transform: scale(0.995); }
+
+  .prep-item.done { background: transparent; }
+  .prep-item.done .prep-text {
+    color: var(--done);
+    text-decoration: line-through;
+    text-decoration-color: var(--text-3);
+  }
+
+  .prep-text {
+    font-size: 14px;
+    line-height: 1.5;
+    flex: 1;
+    transition: color 0.2s ease;
+  }
+
+  .checkbox {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--text-3);
+    background: transparent;
+    transition: all 0.2s ease;
+    margin-top: 1px;
+    position: relative;
+  }
+
+  .checked .checkbox {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .checked .checkbox::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 0px;
+    width: 5px;
+    height: 10px;
+    border: solid var(--bg);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .timeline { position: relative; }
+
+  .timeline-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 64px 1fr auto;
+    gap: 14px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+  }
+
+  .timeline-item:active { background: var(--surface); }
+
+  .timeline-item.done .task-title {
+    color: var(--done);
+    text-decoration: line-through;
+    text-decoration-color: var(--text-3);
+  }
+  .timeline-item.done .task-detail { color: var(--text-3); }
+  .timeline-item.done .time { color: var(--text-3); }
+
+  .timeline-item.now {
+    background: linear-gradient(90deg, rgba(212, 255, 58, 0.06) 0%, transparent 100%);
+    margin: 0 -16px;
+    padding-left: 16px;
+    padding-right: 16px;
+    border-left: 2px solid var(--accent);
+  }
+
+  .timeline-item.now .time { color: var(--accent); }
+
+  .time-col { display: flex; flex-direction: column; gap: 2px; }
+
+  .time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .time-end {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-3);
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+
+  .content-col { min-width: 0; }
+
+  .tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    padding: 2px 6px;
+    border: 1px solid var(--border-strong);
+    color: var(--text-2);
+    margin-bottom: 6px;
+    background: var(--surface);
+  }
+
+  .tag.shoot { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
+  .tag.mentor { color: #8ab4ff; border-color: rgba(138, 180, 255, 0.4); }
+  .tag.post { color: #d4b8ff; border-color: rgba(212, 184, 255, 0.4); }
+  .tag.move { color: var(--text-3); }
+
+  .task-title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text);
+    margin-bottom: 2px;
+    letter-spacing: -0.01em;
+  }
+
+  .task-detail {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+
+  .check-col {
+    display: flex;
+    align-items: flex-start;
+    padding-top: 2px;
+  }
+
+  .footer {
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .quote {
+    font-size: 13px;
+    color: var(--text-2);
+    font-style: italic;
+    letter-spacing: -0.005em;
+    line-height: 1.6;
+    margin-bottom: 4px;
+  }
+
+  .quote-author {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-3);
+    letter-spacing: 0.1em;
+  }
+
+  .reset-btn {
+    margin-top: 24px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-3);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    padding: 10px 18px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .reset-btn:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .reset-btn:active { transform: scale(0.97); }
+
+  /* Install hint */
+  .install-hint {
+    position: fixed;
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 12px 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    font-size: 12.5px;
+    line-height: 1.5;
+    display: none;
+    z-index: 100;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  }
+
+  .install-hint.show { display: flex; gap: 10px; align-items: center; }
+
+  .install-hint button {
+    flex-shrink: 0;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    padding: 7px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+
+  .install-hint .close {
+    background: transparent;
+    color: var(--text-2);
+    padding: 4px 8px;
+  }
+
+  @media (max-width: 480px) {
+    .app { padding: 24px 16px 60px; }
+    .date { font-size: 38px; }
+    .timeline-item { grid-template-columns: 56px 1fr auto; gap: 10px; }
+    .task-title { font-size: 14px; }
+    .task-detail { font-size: 12px; }
+  }
+
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .timeline-item, .prep-item {
+    animation: fade-in 0.4s ease backwards;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="header">
+    <div class="header-top">
+      <div class="date">05<span class="accent">.</span>25</div>
+      <div class="day-label">MON · 대체공휴일</div>
+    </div>
+    <div class="subtitle">촬영일 · 24시간 동안 가만히 있으면 생기는 일</div>
+    <div class="progress-row">
+      <div class="progress-fraction">
+        <span class="done-count" id="done-count">0</span> / <span id="total-count">0</span> 완료
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="section-head">
+      <div class="section-title">오늘 밤 준비</div>
+      <div class="section-meta">PRE-SHOOT · TONIGHT</div>
+    </div>
+    <div class="prep-list" id="prep-list"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <div class="section-title">내일 일과</div>
+      <div class="section-meta">MON · 05.25</div>
+    </div>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <footer class="footer">
+    <div class="quote">"Get shit done and move the goalpost."</div>
+    <div class="quote-author">— MRBEAST</div>
+    <button class="reset-btn" id="reset-btn">RESET · 새로 시작</button>
+  </footer>
+</div>
+
+<div class="install-hint" id="install-hint">
+  <div style="flex:1;">앱으로 설치하시겠습니까?</div>
+  <button id="install-btn">INSTALL</button>
+  <button class="close" id="install-close">✕</button>
+</div>
+
+<script>
+  const STORAGE_KEY = 'schedule-2026-05-25';
+  const SHOOT_DATE = new Date(2026, 4, 25);
+
+  const PREP_TASKS = [
+    { id: 'p1', text: '친구 캐스팅 확정 (한강 / 홍대 등장 시각 단톡으로 통보)' },
+    { id: 'p2', text: '카메라 풀충전 + 메모리 카드 전부 포맷' },
+    { id: 'p3', text: '숨카 위치 사전 계획 (한강 · 홍대 스트리트뷰로 확인)' },
+    { id: 'p4', text: '화장실 · 물 전략 결정 (8시간 앉아있어야 함)' },
+    { id: 'p5', text: '날씨 확인 + 비 예보면 플랜 B 준비' },
+    { id: 'p6', text: '복장 선정 (튀지 않게 — 유튜버 티 나면 망함)' },
+  ];
+
+  const SCHEDULE = [
+    { id: 's1',  start: '10:00', end: '',      tag: 'WAKE',   task: '기상', detail: '핸드폰 거실에서 가져오기' },
+    { id: 's2',  start: '10:00', end: '10:30', tag: 'EAT',    task: '아침 + 컨디션 체크', detail: '과식 금지' },
+    { id: 's3',  start: '10:30', end: '11:15', tag: 'PREP',   task: '장비 최종 점검', detail: '카메라 · 배터리 · 메모리 · 삼각대 · 보조배터리 · 친구 단톡' },
+    { id: 's4',  start: '11:15', end: '12:00', tag: 'MOVE',   task: '한강 이동', detail: '지하철 + 도보' },
+    { id: 's5',  start: '12:00', end: '12:15', tag: 'SHOOT',  task: '한강 촬영 셋업', detail: '숨카 앵글 · 자리' },
+    { id: 's6',  start: '12:15', end: '14:45', tag: 'SHOOT',  task: '한강 촬영 · 2시간 30분', detail: '한강 분량 확보. 친구 1 등장 (치킨)' },
+    { id: 's7',  start: '14:45', end: '15:15', tag: 'MOVE',   task: '한강 → 홍대 이동', detail: '장비 점검 · 메모리 백업' },
+    { id: 's8',  start: '15:15', end: '15:30', tag: 'SHOOT',  task: '홍대 촬영 셋업', detail: '' },
+    { id: 's9',  start: '15:30', end: '17:45', tag: 'SHOOT',  task: '홍대 촬영 · 2시간 15분', detail: '핵심 구간. 친구 2 등장. 경찰 응대 대비' },
+    { id: 's10', start: '17:45', end: '18:00', tag: 'MOVE',   task: '정리 + 김밥/샌드위치 구입', detail: '이동 중 식사' },
+    { id: 's11', start: '18:00', end: '18:30', tag: 'MOVE',   task: '홍대 → 학교 이동', detail: '' },
+    { id: 's12', start: '18:30', end: '20:30', tag: 'MENTOR', task: '멘토멘티', detail: '멘티 7명 피드백 완료' },
+    { id: 's13', start: '20:30', end: '21:00', tag: 'MOVE',   task: '귀가', detail: '' },
+    { id: 's14', start: '21:00', end: '21:30', tag: 'EAT',    task: '저녁 + 짧은 휴식', detail: '' },
+    { id: 's15', start: '21:30', end: '23:00', tag: 'POST',   task: '백업 + 1차 검토', detail: '외장하드 + 클라우드. 베스트 컷 메모' },
+    { id: 's16', start: '23:00', end: '23:30', tag: 'PREP',   task: '강남 촬영 일정 + 화요일 준비', detail: '강남 촬영일 확정' },
+    { id: 's17', start: '23:30', end: '23:50', tag: 'INFO',   task: '정보 다이어트', detail: '유사 컨셉 영상 1~2개 분석' },
+    { id: 's18', start: '23:50', end: '00:00', tag: 'PLAN',   task: '내일 할 일 3개 종이에 적기', detail: '' },
+    { id: 's19', start: '00:00', end: '',      tag: 'SLEEP',  task: '수면', detail: '' },
+  ];
+
+  let state = { checked: {} };
+
+  // STORAGE - tries window.storage (Claude artifact), falls back to localStorage (PWA)
+  async function load() {
+    try {
+      if (typeof window.storage !== 'undefined' && window.storage) {
+        const result = await window.storage.get(STORAGE_KEY);
+        if (result && result.value) return JSON.parse(result.value);
+      }
+    } catch (e) {}
+    try {
+      const data = localStorage.getItem(STORAGE_KEY);
+      if (data) return JSON.parse(data);
+    } catch (e) {}
+    return { checked: {} };
+  }
+
+  async function save() {
+    const data = JSON.stringify(state);
+    try {
+      if (typeof window.storage !== 'undefined' && window.storage) {
+        await window.storage.set(STORAGE_KEY, data);
+        return;
+      }
+    } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEY, data); } catch (e) {}
+  }
+
+  async function clearStorage() {
+    try {
+      if (typeof window.storage !== 'undefined' && window.storage) {
+        await window.storage.delete(STORAGE_KEY);
+      }
+    } catch (e) {}
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    state = { checked: {} };
+  }
+
+  function parseTime(t) {
+    if (!t) return null;
+    const [h, m] = t.split(':').map(Number);
+    return h * 60 + m;
+  }
+
+  function isCurrentBlock(item, nowMin) {
+    const start = parseTime(item.start);
+    let end = parseTime(item.end);
+    if (start === null || end === null) return false;
+    if (end <= start) end += 24 * 60;
+    let adjustedNow = nowMin;
+    if (start >= 18 * 60 && nowMin < 6 * 60) adjustedNow += 24 * 60;
+    return adjustedNow >= start && adjustedNow < end;
+  }
+
+  function isShootDay() {
+    const now = new Date();
+    return now.getFullYear() === SHOOT_DATE.getFullYear() &&
+           now.getMonth() === SHOOT_DATE.getMonth() &&
+           now.getDate() === SHOOT_DATE.getDate();
+  }
+
+  function renderPrep() {
+    const list = document.getElementById('prep-list');
+    list.innerHTML = '';
+    PREP_TASKS.forEach((task, i) => {
+      const checked = !!state.checked[task.id];
+      const el = document.createElement('div');
+      el.className = 'prep-item' + (checked ? ' done checked' : '');
+      el.style.animationDelay = (i * 0.03) + 's';
+      el.innerHTML = `
+        <div class="checkbox"></div>
+        <div class="prep-text">${task.text}</div>
+      `;
+      el.addEventListener('click', () => toggle(task.id));
+      list.appendChild(el);
+    });
+  }
+
+  function renderTimeline() {
+    const tl = document.getElementById('timeline');
+    tl.innerHTML = '';
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const showNow = isShootDay();
+
+    SCHEDULE.forEach((item, i) => {
+      const checked = !!state.checked[item.id];
+      const isNow = showNow && isCurrentBlock(item, nowMin);
+      const el = document.createElement('div');
+      el.className = 'timeline-item' + (checked ? ' done checked' : '') + (isNow ? ' now' : '');
+      el.style.animationDelay = (i * 0.025) + 's';
+      const tagClass = item.tag.toLowerCase();
+      el.innerHTML = `
+        <div class="time-col">
+          <div class="time">${item.start}</div>
+          ${item.end ? `<div class="time-end">→ ${item.end}</div>` : ''}
+        </div>
+        <div class="content-col">
+          <div class="tag ${tagClass}">${item.tag}</div>
+          <div class="task-title">${item.task}</div>
+          ${item.detail ? `<div class="task-detail">${item.detail}</div>` : ''}
+        </div>
+        <div class="check-col">
+          <div class="checkbox"></div>
+        </div>
+      `;
+      el.addEventListener('click', () => toggle(item.id));
+      tl.appendChild(el);
+    });
+  }
+
+  function updateProgress() {
+    const allIds = [...PREP_TASKS.map(t => t.id), ...SCHEDULE.map(s => s.id)];
+    const total = allIds.length;
+    const done = allIds.filter(id => state.checked[id]).length;
+    document.getElementById('done-count').textContent = done;
+    document.getElementById('total-count').textContent = total;
+    document.getElementById('progress-fill').style.width = (total > 0 ? (done / total) * 100 : 0) + '%';
+  }
+
+  async function toggle(id) {
+    state.checked[id] = !state.checked[id];
+    await save();
+    renderPrep();
+    renderTimeline();
+    updateProgress();
+  }
+
+  document.getElementById('reset-btn').addEventListener('click', async () => {
+    if (confirm('모든 체크를 초기화하시겠습니까?')) {
+      await clearStorage();
+      renderPrep();
+      renderTimeline();
+      updateProgress();
+    }
+  });
+
+  // PWA install prompt
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('install-hint').classList.add('show');
+  });
+
+  document.getElementById('install-btn').addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('install-hint').classList.remove('show');
+  });
+
+  document.getElementById('install-close').addEventListener('click', () => {
+    document.getElementById('install-hint').classList.remove('show');
+  });
+
+  // Service Worker registration
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+
+  // Init
+  (async function init() {
+    state = await load();
+    renderPrep();
+    renderTimeline();
+    updateProgress();
+    setInterval(() => { if (isShootDay()) renderTimeline(); }, 60000);
+  })();
+</script>
+
+</body>
+</html>
